@@ -3,6 +3,11 @@ const SPREADSHEET_ID = '1N8NeMvV5pnjrFfIWST9k5Y_9rdY5421fa1ls5HXFi1E';
 const SHEET_ID = 0;
 const MAX_SIZE_LENGTH = 200;
 
+/** Available to spreadsheet editors after opening or reloading the spreadsheet. */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Размеры одежды').addItem('Код доступа', 'setup').addToUi();
+}
+
 /** Run from the bound spreadsheet's Apps Script editor once before deployment. */
 function setup() {
   const html = HtmlService.createHtmlOutput(`<!doctype html><html lang="ru"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
@@ -46,7 +51,7 @@ function doPost(event) {
 function authorize_(code) {
   const properties = PropertiesService.getScriptProperties();
   const salt = properties.getProperty('ACCESS_SALT'), hash = properties.getProperty('ACCESS_HASH');
-  if (!salt || !hash || !properties.getProperty('ID_SECRET')) fail_('NOT_CONFIGURED', 'Сначала запустите функцию setup в редакторе Apps Script.');
+  if (!salt || !hash || !properties.getProperty('ID_SECRET')) fail_('NOT_CONFIGURED', 'Код доступа ещё не сохранён. В Google Таблице выберите «Размеры одежды → Код доступа», введите код дважды и нажмите «Сохранить код». Если меню не видно, обновите вкладку таблицы.');
   if (typeof code !== 'string' || code.length < 12 || code.length > 256 || !equal_(digest_(salt + code), hash)) fail_('UNAUTHORIZED', 'Неверный код доступа.');
 }
 

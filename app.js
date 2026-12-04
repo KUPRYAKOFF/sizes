@@ -130,9 +130,9 @@ function closeEdit() { if (!saving) $('edit-dialog').close(); }
 
 $('login-form').addEventListener('submit', async (event) => {
   event.preventDefault(); accessCode = $('access-code').value;
-  $('login-button').disabled = true; $('login-button').textContent = 'Загружаем список…'; showError('login-error');
+  $('login-button').disabled = true; $('login-button').textContent = 'Загружаем список…'; showError('login-error'); $('setup-link').hidden = true;
   try { await loadStudents(); $('access-code').value = ''; }
-  catch (error) { accessCode = ''; showError('login-error', error.message); }
+  catch (error) { accessCode = ''; showError('login-error', error.message); $('setup-link').hidden = error.code !== 'NOT_CONFIGURED'; }
   finally { $('login-button').disabled = false; $('login-button').textContent = 'Открыть список'; }
 });
 $('search').addEventListener('input', render);
