@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6fa">
+  <meta name="description" content="Сбор размеров одежды студентов">
+  <meta name="referrer" content="no-referrer">
+  <title>Размеры · Студенты</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">Р</span><span>Учёт студентов</span></div>
+      <button id="logout" class="quiet" hidden>Выйти</button>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">ОДЕЖДА И ЭКИПИРОВКА</p>
+      <h1>Размеры одежды<span class="title-dot">.</span></h1>
+      <p class="subtitle">Все студенты и их размеры — под рукой.</p>
+    </section>
+
+    <section id="login-panel" class="login-panel">
+      <div class="section-icon" aria-hidden="true">✳</div>
+      <h2>Доступ к списку</h2>
+      <p>Введите код доступа, чтобы посмотреть студентов и заполнить размеры.</p>
+      <form id="login-form">
+        <label for="access-code">Код доступа</label>
+        <input id="access-code" type="password" autocomplete="current-password" required placeholder="Введите код" maxlength="256">
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button id="login-button" class="primary" type="submit">Открыть список</button>
+      </form>
+      <button id="connection-button" class="text-button" type="button">Настроить подключение</button>
+      <a class="demo-link" href="?demo=1">Посмотреть пример</a>
+    </section>
+
+    <section id="app-panel" hidden aria-label="Список студентов">
+      <div id="demo-banner" class="notice" hidden>Демонстрация · вымышленные студенты. Изменения не записываются в таблицу.</div>
+      <div class="overview">
+        <div><span id="filled-count" class="big-number">0</span><span class="overview-label">размеров заполнено <span id="total-label"></span></span></div>
+        <span id="progress-label" class="percentage">0%</span>
+        <div class="progress-track"><div id="progress-bar"></div></div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="search" type="search" placeholder="Поиск по ФИО" aria-label="Поиск по ФИО" autocomplete="off"></div>
+        <div class="select-wrap"><select id="group" aria-label="Фильтр по группе"><option value="">Все группы</option></select></div>
+      </div>
+      <div class="list-heading"><div><h2>Студенты <span id="visible-count" class="count">0</span></h2><p>Нажмите на имя, чтобы указать размер</p></div><button id="refresh" class="refresh" aria-label="Обновить список" title="Обновить список"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 11-2l3 3M4 16l3 3a7 7 0 0 0 11-2"/></svg></button></div>
+      <p id="list-error" class="error notice" role="alert" hidden></p>
+      <div id="student-list" class="student-list"></div>
+      <div id="empty" class="empty" hidden><h3>Студенты не найдены</h3><p>Измените имя в поиске или выберите другую группу.</p><button id="reset-filters" class="text-button">Сбросить фильтры</button></div>
+      <p class="list-footer" id="list-footer">Размеры сохраняются в Google Таблицу</p>
+    </section>
+    <footer class="footer">РАЗМЕРЫ <span>Удобно собрать. Просто заполнить.</span></footer>
+  </main>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" class="dialog-content">
+      <div class="dialog-top"><span class="eyebrow">КАРТОЧКА СТУДЕНТА</span><button type="button" class="close" id="close-edit" aria-label="Закрыть">×</button></div>
+      <h2 id="edit-title"></h2><p id="edit-group" class="dialog-group"></p>
+      <label for="size-input">Размер одежды</label>
+      <textarea id="size-input" rows="3" maxlength="200" placeholder="Например: куртка 50, брюки 48, рост 182"></textarea>
+      <p class="hint">Укажите размер в свободной форме. Пустое поле очистит размер в таблице.</p>
+      <p id="save-error" class="error" role="alert" hidden></p>
+      <button id="save-button" type="submit" class="primary">Сохранить размер</button>
+      <button id="cancel-edit" type="button" class="secondary">Отмена</button>
+    </form>
+  </dialog>
+
+  <dialog id="connection-dialog" aria-labelledby="connection-title">
+    <form id="connection-form" class="dialog-content">
+      <div class="dialog-top"><span class="eyebrow">ПОДКЛЮЧЕНИЕ</span><button id="close-connection" type="button" class="close" aria-label="Закрыть">×</button></div>
+      <h2 id="connection-title">Google Таблица</h2>
+      <p class="hint">Вставьте адрес опубликованного веб-приложения Google Apps Script. Инструкция находится в README репозитория.</p>
+      <label for="endpoint">Адрес веб-приложения</label>
+      <input id="endpoint" type="url" required placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <p id="connection-error" class="error" role="alert" hidden></p>
+      <button class="primary" type="submit">Сохранить подключение</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
