@@ -5,15 +5,25 @@ const MAX_SIZE_LENGTH = 200;
 
 /** Run from the bound spreadsheet's Apps Script editor once before deployment. */
 function setup() {
-  const ui = SpreadsheetApp.getUi();
-  const answer = ui.prompt('Код доступа к размерам', 'Введите код длиной от 12 до 256 символов. Не публикуйте его в репозитории.', ui.ButtonSet.OK_CANCEL);
-  if (answer.getSelectedButton() !== ui.Button.OK) return;
-  const code = answer.getResponseText();
-  if (code.length < 12 || code.length > 256) { ui.alert('Нужно от 12 до 256 символов.'); return; }
+  const html = HtmlService.createHtmlOutput(`<!doctype html><html lang="ru"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+  body{font:15px/1.5 system-ui,sans-serif;color:#172338;margin:24px}label{display:block;margin:16px 0 6px;font-weight:600}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:9px}input{border:1px solid #ccd4e2}button{margin-top:22px;border:0;background:#375de7;color:white;cursor:pointer}button:disabled{opacity:.6}p{color:#65738a}#error{color:#b13939}#success{padding:16px;background:#edf5f0;border-radius:10px}
+  </style></head><body><form id="form"><p>Задайте код для входа в приложение. От 12 до 256 символов. Код не нужно публиковать в GitHub.</p>
+  <label for="code">Код доступа</label><input id="code" type="password" minlength="12" maxlength="256" required autocomplete="new-password">
+  <label for="confirm">Повторите код</label><input id="confirm" type="password" minlength="12" maxlength="256" required autocomplete="new-password">
+  <p id="error" role="alert"></p><button id="save" type="submit">Сохранить код</button></form>
+  <div id="success" hidden><strong>Код доступа сохранён.</strong><p>Теперь можно войти в приложение. Это окно можно закрыть.</p></div>
+  <script>document.getElementById('form').addEventListener('submit',function(e){e.preventDefault();var code=document.getElementById('code').value;var error=document.getElementById('error');if(code!==document.getElementById('confirm').value){error.textContent='Коды не совпадают.';return;}error.textContent='';var button=document.getElementById('save');button.disabled=true;button.textContent='Сохраняем…';google.script.run.withSuccessHandler(function(){document.getElementById('form').reset();document.getElementById('form').hidden=true;document.getElementById('success').hidden=false;}).withFailureHandler(function(err){error.textContent=err.message||'Не удалось сохранить код.';button.disabled=false;button.textContent='Сохранить код';}).configureAccess(code);});</script></body></html>`).setWidth(440).setHeight(480);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Код доступа к размерам');
+}
+
+/** Called by the bound spreadsheet's settings dialog, not by the public JSON API. */
+function configureAccess(code) {
+  SpreadsheetApp.getUi(); // Settings may only run in the bound spreadsheet UI.
+  if (typeof code !== 'string' || code.length < 12 || code.length > 256) throw new Error('Нужно от 12 до 256 символов.');
   const properties = PropertiesService.getScriptProperties();
   const salt = Utilities.getUuid();
   properties.setProperties({ ACCESS_SALT: salt, ACCESS_HASH: digest_(salt + code), ID_SECRET: properties.getProperty('ID_SECRET') || Utilities.getUuid() + Utilities.getUuid() });
-  ui.alert('Код доступа сохранён. Теперь опубликуйте скрипт как веб-приложение.');
+  return { ok: true };
 }
 
 function doGet() { return json_({ ok: true, service: 'sizes', version: 1 }); }

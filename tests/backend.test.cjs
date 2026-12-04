@@ -24,9 +24,10 @@ function backend() {
     })
   };
   const context = vm.createContext({
-    SpreadsheetApp: { openById: () => ({ getSheets: () => [sheet] }), flush() {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (key) => properties[key] }) },
+    SpreadsheetApp: { openById: () => ({ getSheets: () => [sheet] }), getUi: () => ({}), flush() {} },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (key) => properties[key], setProperties: (values) => Object.assign(properties, values) }) },
     Utilities: {
+      getUuid: () => crypto.randomUUID(),
       Charset: { UTF_8: 'utf8' }, DigestAlgorithm: { SHA_256: 'sha256' },
       computeDigest: (_, value) => crypto.createHash('sha256').update(value).digest(),
       computeHmacSha256Signature: (value, secret) => crypto.createHmac('sha256', secret).update(value).digest(),
@@ -88,4 +89,14 @@ test('malformed and oversized requests return controlled errors', () => {
   assert.equal(b.call({ action: 'save', id: 'id', expectedSize: '', size: 'x'.repeat(201) }).code, 'INVALID_SIZE');
   delete b.properties.ACCESS_HASH;
   assert.equal(b.call({ action: 'list' }).code, 'NOT_CONFIGURED');
+});
+test('dialog saves only a salted hash and rejects a short code', () => {
+  const b = backend();
+  assert.throws(() => b.context.configureAccess('short'), /12/);
+  const identitySecret = b.properties.ID_SECRET;
+  assert.equal(b.context.configureAccess('new-secret-code-123456').ok, true);
+  assert.equal(b.properties.ID_SECRET, identitySecret);
+  assert.equal(JSON.stringify(b.properties).includes('new-secret-code-123456'), false);
+  assert.equal(b.call({ action: 'list', accessCode: 'new-secret-code-123456' }).ok, true);
+  assert.equal(b.call({ action: 'list' }).code, 'UNAUTHORIZED');
 });
